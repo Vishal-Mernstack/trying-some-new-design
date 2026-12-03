@@ -36,3 +36,15 @@ Vite build output is `dist`. Vercel can use the Vite framework preset, build com
 ## Demo boundaries
 
 This is not an operational education business. No authentic mentors, employment claims, live enrollment, payments, job listings, SMTP, backend, authentication or CRM are configured. The interest form saves drafts only in the visitor's local storage. Resume drafts are created locally and downloaded without uploading information. Replace illustrative data with approved official content and integrate a secure application backend before commercial launch.
+
+## Motion system and browser checks
+
+The homepage includes an animated studio, infinite skills marquee, scroll reveals, interactive experience tabs, event scroll-snap carousel and rotating example learning journeys. Visitors can pause automatic movement; reduced-motion preferences are respected.
+
+```bash
+npx playwright install chromium
+npm run build
+npm run test:e2e
+```
+
+Browser tests cover 360, 390, 768, 1280 and 1440 px viewports and reduced motion.

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { articles, events, programs, resources } from '../data/catalog'
-import { EventCard, ProgramCard } from './Home'
+import { ProgramCard } from './Home'
+import { EventCard } from '../components/EventCard'
 
 type Apply = (s?:string)=>void
 export function PageHead({label,title,description}:{label:string;title:string;description:string}) {
