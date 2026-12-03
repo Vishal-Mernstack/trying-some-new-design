@@ -1,0 +1,10 @@
+/* The reference site ships its compiled Tailwind stylesheet in public/_next/static/chunks.
+   These are only host-level defaults that must not interfere with it. */
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+#root {
+  min-height: 100vh;
+}

@@ -1,0 +1,20 @@
+<svg width="360" height="787" viewBox="0 0 360 787" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_8337_12351)">
+<rect width="360" height="787" fill="#171421"/>
+<g filter="url(#filter0_f_8337_12351)">
+<path d="M250.782 -116.008C254.398 -120.399 260.081 -122.528 265.692 -121.592L444.128 -91.8349C449.738 -90.8992 454.424 -87.0415 456.419 -81.7149L519.866 87.6942C521.861 93.0208 520.863 99.0071 517.247 103.398L402.258 243.05C398.643 247.441 392.959 249.569 387.349 248.634L208.913 218.876C203.302 217.941 198.617 214.083 196.622 208.756L133.175 39.3473C131.18 34.0207 132.178 28.0344 135.793 23.6434L250.782 -116.008Z" fill="#683FBE" fill-opacity="0.2"/>
+</g>
+<path d="M248.776 -104.667L155.114 -103.587C151.401 -103.545 147.874 -101.961 145.374 -99.2158L-86.0904 155.028C-93.9626 163.675 -87.7352 177.549 -76.0423 177.414L37.8036 176.103C41.7246 176.058 45.4285 174.295 47.9361 171.28L259.217 -82.7312C266.514 -91.5037 260.186 -104.798 248.776 -104.667Z" fill="#683FBE" fill-opacity="0.2" stroke="#6334C8" stroke-opacity="0.6" stroke-width="0.369125"/>
+<path d="M531 472H421.018L199 710.294H328.102L531 472Z" fill="#683FBE" fill-opacity="0.2" stroke="#6334C8" stroke-opacity="0.6" stroke-width="0.31604"/>
+</g>
+<defs>
+<filter id="filter0_f_8337_12351" x="-55.5332" y="-309.506" width="764.109" height="746.055" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="93.8486" result="effect1_foregroundBlur_8337_12351"/>
+</filter>
+<clipPath id="clip0_8337_12351">
+<rect width="360" height="787" fill="white"/>
+</clipPath>
+</defs>
+</svg>
