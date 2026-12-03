@@ -6,20 +6,27 @@ test('each practitioner opens the right portrait and information with a desktop 
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/')
   const section = page.locator('#mentors')
+  const slot = section.locator('.mentor-stage-slot')
+  const initialCard = section.getByRole('button', { name: /Product practitioner/ })
+  await slot.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await initialCard.click({ trial: true })
+  const initialPosition = await slot.evaluate(el => ({ top: el.getBoundingClientRect().top, scroll: window.scrollY }))
   for (const [title, image, topic] of [
     ['Product practitioner', 'product.svg', 'Customer discovery'],
     ['Engineering practitioner', 'engineering.svg', 'Software architecture'],
     ['AI practitioner', 'ai.svg', 'Applied AI workflow'],
   ]) {
-    const card = section.getByRole('button', { name: new RegExp(title) })
-    await card.click()
     const panel = page.locator('#mentor-profile')
-    await expect(card).toHaveAttribute('aria-expanded', 'true')
+    if (title === 'Product practitioner') await initialCard.click()
+    else await panel.getByRole('button', { name: title, exact: true }).click()
+    await expect(slot.locator(':scope > #mentor-profile')).toHaveCount(1)
+    await expect(section.locator('.mentor-layout')).toHaveCount(0)
+    await expect(panel.getByRole('button', { name: title, exact: true })).toHaveAttribute('aria-pressed', 'true')
     await expect(panel.getByRole('heading', { name: title })).toBeVisible()
     await expect(panel.locator('img')).toHaveAttribute('src', '/mentors/' + image)
     await expect(panel).toContainText(topic)
     await expect.poll(() => panel.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
-    // Wait for the FLIP transform and Lenis scroll to finish.
+    // Wait for the FLIP transform to finish; desktop needs no scrolling.
     await expect.poll(() => panel.locator('.mentor-profile-portrait').evaluate(el => el.getAnimations().length)).toBe(0)
     const layout = await panel.evaluate(el => {
       const portrait = el.querySelector('.mentor-profile-portrait')!.getBoundingClientRect()
@@ -27,6 +34,9 @@ test('each practitioner opens the right portrait and information with a desktop 
       return { portraitRight: portrait.right, infoLeft: info.left }
     })
     expect(layout.portraitRight).toBeLessThan(layout.infoLeft)
+    const position = await slot.evaluate(el => ({ top: el.getBoundingClientRect().top, scroll: window.scrollY }))
+    expect(Math.abs(position.top - initialPosition.top)).toBeLessThan(2)
+    expect(Math.abs(position.scroll - initialPosition.scroll)).toBeLessThan(2)
   }
   await page.keyboard.press('Escape')
   await expect(page.locator('#mentor-profile')).toHaveCount(0)
@@ -43,6 +53,8 @@ test('mobile portrait stacks above details and close restores the card', async (
   await card.click()
   const panel = page.locator('#mentor-profile')
   await expect(panel.getByRole('heading', { name: 'Engineering practitioner' })).toBeVisible()
+  await expect(page.locator('.mentor-layout')).toHaveCount(0)
+  await expect(page.locator('.mentor-stage-slot > #mentor-profile')).toHaveCount(1)
   await expect.poll(() => panel.locator('.mentor-profile-portrait').evaluate(el => el.getAnimations().length)).toBe(0)
   const layout = await panel.evaluate(el => {
     const portrait = el.querySelector('.mentor-profile-portrait')!.getBoundingClientRect()

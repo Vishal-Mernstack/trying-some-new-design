@@ -10,6 +10,9 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
   const [active, setActive] = useState<Mentor | null>(null)
   const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const source = useRef<DOMRect | null>(null)
+  const slotRef = useRef<HTMLDivElement>(null)
+  const switchOnly = useRef(false)
+  const returnRect = useRef<DOMRect | null>(null)
   const panelRef = useRef<HTMLElement>(null)
   const portraitRef = useRef<HTMLDivElement>(null)
   const infoRef = useRef<HTMLDivElement>(null)
@@ -38,9 +41,11 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
   }, [])
 
   const scrollIntoView = useCallback((element: HTMLElement) => {
+    // Desktop stays exactly where the user clicked. Only align the same section on narrow screens.
+    if (window.innerWidth > 620) return
     const rect = element.getBoundingClientRect()
     const header = document.querySelector('header')?.getBoundingClientRect().height ?? 78
-    if (rect.top >= header + 10 && rect.bottom <= window.innerHeight - 10) return
+    if (rect.top >= header + 10 && rect.top < window.innerHeight - 100) return
     const target = Math.max(0, window.scrollY + rect.top - header - 22)
     if (reduced) {
       window.scrollTo({ top: target, behavior: 'instant' })
@@ -65,12 +70,26 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
   }, [reduced])
 
   useLayoutEffect(() => {
-    if (!active) return
+    if (!active) {
+      const previous = returnRect.current
+      const selected = lastSelection.current
+      const thumb = selected ? cardRefs.current[selected.id]?.querySelector<HTMLElement>('.mentor-thumb') : null
+      if (previous && thumb && !reduced && typeof thumb.animate === 'function') {
+        const target = thumb.getBoundingClientRect()
+        animationRef.current = [thumb.animate([
+          { transformOrigin: 'top left', transform: `translate(${previous.left - target.left}px,${previous.top - target.top}px) scale(${previous.width / Math.max(1, target.width)},${previous.height / Math.max(1, target.height)})`, opacity: .7 },
+          { transformOrigin: 'top left', transform: 'none', opacity: 1 },
+        ], { duration: 570, easing: timing })]
+      }
+      returnRect.current = null
+      return () => stopMotion()
+    }
     const portrait = portraitRef.current
     const info = infoRef.current
     const panel = panelRef.current
     if (!portrait || !info || !panel) return
     const previous = source.current
+    panel.querySelector<HTMLElement>('#mentor-profile-title')?.focus({ preventScroll: true })
     if (!reduced && previous && typeof portrait.animate === 'function') {
       const target = portrait.getBoundingClientRect()
       // FLIP: invert the final portrait back to the clicked card, then animate into place.
@@ -79,16 +98,19 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
       const sx = previous.width / Math.max(1, target.width)
       const sy = previous.height / Math.max(1, target.height)
       animationRef.current = [
-        portrait.animate([
+        portrait.animate(switchOnly.current ? [
+          { opacity: .35, transform: 'translateX(14px) scale(.98)' },
+          { opacity: 1, transform: 'none' },
+        ] : [
           { transformOrigin: 'top left', transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, borderRadius: '14px', opacity: .82 },
           { transformOrigin: 'top left', transform: 'translate(0px,0px) scale(1,1)', borderRadius: '20px', opacity: 1 },
         ], { duration: 680, easing: timing, fill: 'none' }),
         info.animate([{ opacity: 0, transform: 'translateX(44px)' }, { opacity: 1, transform: 'translateX(0)' }], { duration: 520, delay: 230, easing: timing, fill: 'backwards' }),
       ]
     }
-    // Scope Lenis to this selection; no global smooth scrolling that could disrupt Pip.
+    // Keep the same viewport position on desktop; Lenis only aligns the section on small screens.
     scrollTimer.current = window.setTimeout(() => {
-      scrollIntoView(panel)
+      if (slotRef.current) scrollIntoView(slotRef.current)
     }, reduced ? 0 : 340)
     return () => stopMotion()
   }, [active, reduced, scrollIntoView])
@@ -97,13 +119,15 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
     if (mentor.id === active?.id) return
     cancelAnimationFrame(closeFrame.current)
     stopMotion()
-    source.current = cardRefs.current[mentor.id]?.querySelector('.mentor-thumb')?.getBoundingClientRect() ?? null
+    switchOnly.current = active !== null
+    source.current = active ? portraitRef.current?.getBoundingClientRect() ?? null : cardRefs.current[mentor.id]?.querySelector('.mentor-thumb')?.getBoundingClientRect() ?? null
     lastSelection.current = mentor
     setActive(mentor)
   }
   function close() {
     stopMotion()
     const selected = lastSelection.current
+    returnRect.current = portraitRef.current?.getBoundingClientRect() ?? null
     setActive(null)
     closeFrame.current = requestAnimationFrame(() => {
       const card = selected ? cardRefs.current[selected.id] : null
@@ -115,8 +139,8 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
   }
 
   return <section className="section mentor-section" id="mentors" onKeyDown={event => { if (event.key === 'Escape' && active) { event.preventDefault(); close() } }}>
-    <div className="container">
-      <div className="mentor-layout">
+    <div className="container mentor-stage-slot" ref={slotRef}>
+      {!active ? <div className="mentor-layout">
         <div className="mentor-intro">
           <p className="eyebrow">04 / Guidance that matters</p>
           <h2>Learn from the <em>way work happens.</em></h2>
@@ -130,9 +154,8 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
               type="button"
               ref={node => { cardRefs.current[mentor.id] = node }}
               key={mentor.id}
-              className={`mentor-card mentor-select-card ${active?.id === mentor.id ? 'selected' : ''}`}
-              aria-expanded={active?.id === mentor.id}
-              aria-controls={active?.id === mentor.id ? 'mentor-profile' : undefined}
+              className="mentor-card mentor-select-card"
+              aria-expanded={false}
               onClick={() => select(mentor)}
               data-reveal
             >
@@ -146,16 +169,16 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
             </button>)}
           </div>
         </div>
-      </div>
-      {active && <section key={active.id} ref={panelRef} id="mentor-profile" className={`mentor-profile mentor-profile-${active.accent}`} aria-labelledby="mentor-profile-title">
+      </div> : <section key={active.id} ref={panelRef} id="mentor-profile" className={`mentor-profile mentor-profile-${active.accent}`} aria-labelledby="mentor-profile-title">
         <div className="mentor-profile-portrait" ref={portraitRef}>
           <img src={active.image} alt={`Illustrated portrait of a ${active.title.toLowerCase()}`} width="600" height="660"/>
           <div className="mentor-profile-image-label"><span>Illustrated profile</span><span>0{mentors.indexOf(active) + 1} / 03</span></div>
         </div>
         <div className="mentor-profile-info" ref={infoRef}>
-          <div className="mentor-info-top"><span className="eyebrow"><span className="mentor-status-dot"/> Mentorship perspective</span><button type="button" className="mentor-close" aria-label="Close practitioner profile" onClick={close}>×</button></div>
+          <div className="mentor-info-top"><span className="eyebrow"><span className="mentor-status-dot"/> 04 / Guidance that matters</span><button type="button" className="mentor-close" aria-label="Close practitioner profile" onClick={close}>×</button></div>
+          <div className="mentor-profile-switch" aria-label="Switch practitioner">{mentors.map(mentor => <button key={mentor.id} type="button" aria-pressed={active.id === mentor.id} onClick={() => select(mentor)}>{mentor.title}</button>)}</div>
           <p className="mentor-focus">{active.focus}</p>
-          <h3 id="mentor-profile-title">{active.title}</h3>
+          <h3 id="mentor-profile-title" tabIndex={-1}>{active.title}</h3>
           <p className="mentor-description">{active.description}</p>
           <div className="mentor-topics"><h4>What you can explore</h4><ul>{active.topics.map(topic => <li key={topic}><span aria-hidden="true">✳</span>{topic}</li>)}</ul></div>
           <div className="mentor-session"><span className="eyebrow">Example mentoring session</span><p>{active.session}</p></div>
