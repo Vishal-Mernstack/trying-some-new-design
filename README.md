@@ -1,22 +1,38 @@
-# Airtribe landing page clone
+# ForgePath — independent EdTech concept
 
-Pixel-accurate React recreation of `https://www.airtribe.live/`.
+An original, responsive React + TypeScript educational website. This implementation replaces captured third-party markup, branding, fonts and images with native components, original CSS illustrations and sample educational content.
 
-## Run
+## Run locally
+
+Use Node 22.12+ (tested with Node 24).
 
 ```bash
-npm install
+npm ci
 npm run dev
+npm run build
+npm run lint
+npm test
 ```
 
-Build with `npm run build`.
+## Features
 
-## Structure
+- Responsive homepage, accessible navigation, program menu and mobile menu
+- Three illustrative learning tracks with curricula and project briefs
+- Community, events, mentor-role examples, field notes and FAQ
+- Course detail pages; resource pages; about, business, contact and demo policies
+- Resume draft download and interactive resume/profile checklists
+- Application/interest dialog with validated browser-local drafts
+- Compatible legacy paths and Vercel SPA rewrite
+- Original offline-friendly illustrations; no third-party image requests
 
-- `public/_next/static/chunks` — compiled CSS captured from the reference site
-- `public/_next/static/media` — fonts captured from the reference site
-- `src/data/siteMarkup.ts` — reference markup captured at the five target viewports
-- `src/components` — semantic header/menu/content/footer wrappers
-- `src/hooks/useViewportMarkup.ts` — chooses the matching captured layout for the current viewport
+## Architecture
 
-The reference site's class names and inline styles are intentionally preserved so its compiled Tailwind CSS renders without drift.
+`src/components` contains shared layout and application dialog; `src/pages` contains native React pages; `src/data/catalog.ts` holds sample data; `src/utils/route.ts` resolves legacy paths. The site is a browser-rendered frontend.
+
+## Deployment
+
+Vite build output is `dist`. Vercel can use the Vite framework preset, build command `npm run build` and output directory `dist`.
+
+## Demo boundaries
+
+This is not an operational education business. No authentic mentors, employment claims, live enrollment, payments, job listings, SMTP, backend, authentication or CRM are configured. The interest form saves drafts only in the visitor's local storage. Resume drafts are created locally and downloaded without uploading information. Replace illustrative data with approved official content and integrate a secure application backend before commercial launch.
