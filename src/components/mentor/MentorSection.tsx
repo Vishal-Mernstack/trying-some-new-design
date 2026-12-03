@@ -5,6 +5,7 @@ import './mentorSection.css'
 
 type Mentor = (typeof mentors)[number]
 const timing = 'cubic-bezier(.22,.78,.22,1)'
+const isCompact = () => window.matchMedia('(max-width: 620px)').matches
 
 export default function MentorSection({ reduced = false }: { reduced?: boolean }) {
   const [active, setActive] = useState<Mentor | null>(null)
@@ -40,12 +41,12 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
     scrollRef.current?.destroy()
   }, [])
 
-  const scrollIntoView = useCallback((element: HTMLElement) => {
+  const scrollIntoView = useCallback((element: HTMLElement, alignProfile = false) => {
     // Desktop stays exactly where the user clicked. Only align the same section on narrow screens.
-    if (window.innerWidth > 620) return
+    if (!isCompact()) return
     const rect = element.getBoundingClientRect()
     const header = document.querySelector('header')?.getBoundingClientRect().height ?? 78
-    if (rect.top >= header + 10 && rect.top < window.innerHeight - 100) return
+    if (rect.top >= header + 10 && (alignProfile ? rect.top <= header + 64 : rect.bottom <= window.innerHeight - 12)) return
     const target = Math.max(0, window.scrollY + rect.top - header - 22)
     if (reduced) {
       window.scrollTo({ top: target, behavior: 'instant' })
@@ -55,7 +56,7 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
     const lenis = new Lenis({ autoRaf: true, smoothWheel: false, syncTouch: false })
     scrollRef.current = lenis
     lenis.scrollTo(target, {
-      duration: .95,
+      duration: .62,
       easing: t => 1 - Math.pow(1 - t, 4),
       onComplete: () => {
         if (scrollRef.current === lenis) {
@@ -66,7 +67,7 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
     })
     scrollCleanupTimer.current = window.setTimeout(() => {
       if (scrollRef.current === lenis) { lenis.destroy(); scrollRef.current = null }
-    }, 1800)
+    }, 1300)
   }, [reduced])
 
   useLayoutEffect(() => {
@@ -79,7 +80,7 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
         animationRef.current = [thumb.animate([
           { transformOrigin: 'top left', transform: `translate(${previous.left - target.left}px,${previous.top - target.top}px) scale(${previous.width / Math.max(1, target.width)},${previous.height / Math.max(1, target.height)})`, opacity: .7 },
           { transformOrigin: 'top left', transform: 'none', opacity: 1 },
-        ], { duration: 570, easing: timing })]
+        ], { duration: isCompact() ? 420 : 570, easing: timing })]
       }
       returnRect.current = null
       return () => stopMotion()
@@ -89,29 +90,48 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
     const panel = panelRef.current
     if (!portrait || !info || !panel) return
     const previous = source.current
+    const compact = isCompact()
     panel.querySelector<HTMLElement>('#mentor-profile-title')?.focus({ preventScroll: true })
     if (!reduced && previous && typeof portrait.animate === 'function') {
       const target = portrait.getBoundingClientRect()
       // FLIP: invert the final portrait back to the clicked card, then animate into place.
       const dx = previous.left - target.left
       const dy = previous.top - target.top
+      // Small screens use a compact transform and staged content reveal; no oversized horizontal travel.
+      const portraitDuration = compact ? 480 : 680
       const sx = previous.width / Math.max(1, target.width)
       const sy = previous.height / Math.max(1, target.height)
       animationRef.current = [
         portrait.animate(switchOnly.current ? [
-          { opacity: .35, transform: 'translateX(14px) scale(.98)' },
+          { opacity: .35, transform: compact ? 'translateX(8px) scale(.96)' : 'translateX(14px) scale(.98)' },
           { opacity: 1, transform: 'none' },
         ] : [
           { transformOrigin: 'top left', transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, borderRadius: '14px', opacity: .82 },
           { transformOrigin: 'top left', transform: 'translate(0px,0px) scale(1,1)', borderRadius: '20px', opacity: 1 },
-        ], { duration: 680, easing: timing, fill: 'none' }),
-        info.animate([{ opacity: 0, transform: 'translateX(44px)' }, { opacity: 1, transform: 'translateX(0)' }], { duration: 520, delay: 230, easing: timing, fill: 'backwards' }),
+        ], { duration: portraitDuration, easing: timing, fill: 'none' }),
       ]
+      if (compact) {
+        const heading = panel.querySelector<HTMLElement>('.mentor-profile-heading')
+        const details = panel.querySelector<HTMLElement>('.mentor-profile-details')
+        if (heading) animationRef.current.push(heading.animate([
+          { opacity: 0, transform: 'translateX(12px)' },
+          { opacity: 1, transform: 'none' },
+        ], { duration: 340, delay: 90, easing: timing, fill: 'backwards' }))
+        if (details) animationRef.current.push(details.animate([
+          { opacity: 0, transform: 'translateY(10px)' },
+          { opacity: 1, transform: 'none' },
+        ], { duration: 350, delay: 140, easing: timing, fill: 'backwards' }))
+      } else {
+        animationRef.current.push(info.animate([{ opacity: 0, transform: 'translateX(44px)' }, { opacity: 1, transform: 'translateX(0)' }], { duration: 520, delay: 230, easing: timing, fill: 'backwards' }))
+      }
     }
     // Keep the same viewport position on desktop; Lenis only aligns the section on small screens.
-    scrollTimer.current = window.setTimeout(() => {
-      if (slotRef.current) scrollIntoView(slotRef.current)
-    }, reduced ? 0 : 340)
+    if (compact && !switchOnly.current) {
+      // Start Lenis with the opening transition, rather than scrolling after it finishes.
+      scrollTimer.current = window.setTimeout(() => {
+        if (slotRef.current) scrollIntoView(slotRef.current, true)
+      }, 0)
+    }
     return () => stopMotion()
   }, [active, reduced, scrollIntoView])
 
@@ -175,14 +195,20 @@ export default function MentorSection({ reduced = false }: { reduced?: boolean }
           <div className="mentor-profile-image-label"><span>Illustrated profile</span><span>0{mentors.indexOf(active) + 1} / 03</span></div>
         </div>
         <div className="mentor-profile-info" ref={infoRef}>
-          <div className="mentor-info-top"><span className="eyebrow"><span className="mentor-status-dot"/> 04 / Guidance that matters</span><button type="button" className="mentor-close" aria-label="Close practitioner profile" onClick={close}>×</button></div>
-          <div className="mentor-profile-switch" aria-label="Switch practitioner">{mentors.map(mentor => <button key={mentor.id} type="button" aria-pressed={active.id === mentor.id} onClick={() => select(mentor)}>{mentor.title}</button>)}</div>
-          <p className="mentor-focus">{active.focus}</p>
-          <h3 id="mentor-profile-title" tabIndex={-1}>{active.title}</h3>
+          <div className="mentor-profile-header">
+            <div className="mentor-info-top"><span className="eyebrow"><span className="mentor-status-dot"/> 04 / Guidance that matters</span><button type="button" className="mentor-close" aria-label="Close practitioner profile" onClick={close}>×</button></div>
+            <div className="mentor-profile-switch" aria-label="Switch practitioner">{mentors.map(mentor => <button key={mentor.id} type="button" aria-pressed={active.id === mentor.id} onClick={() => select(mentor)}>{mentor.title}</button>)}</div>
+          </div>
+          <div className="mentor-profile-heading">
+            <p className="mentor-focus">{active.focus}</p>
+            <h3 id="mentor-profile-title" tabIndex={-1}>{active.title}</h3>
+          </div>
+          <div className="mentor-profile-details">
           <p className="mentor-description">{active.description}</p>
           <div className="mentor-topics"><h4>What you can explore</h4><ul>{active.topics.map(topic => <li key={topic}><span aria-hidden="true">✳</span>{topic}</li>)}</ul></div>
           <div className="mentor-session"><span className="eyebrow">Example mentoring session</span><p>{active.session}</p></div>
           <a className="mentor-link" href="/community">Explore the mentorship community <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
       </section>}
     </div>
