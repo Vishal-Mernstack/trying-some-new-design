@@ -48,3 +48,11 @@ npm run test:e2e
 ```
 
 Browser tests cover 360, 390, 768, 1280 and 1440 px viewports and reduced motion.
+
+## Pip's 3D message delivery
+
+A sticky, scroll-driven scene lets a small original Three.js robot approach, hold out a note, and deliver it into a readable HTML message. It can be replayed or skipped with a button. Reduced-motion visitors see a static robot and the complete note; an inline SVG fallback appears if WebGL is unavailable.
+
+Edit **`src/data/robotLetter.ts`** to customise the title, greeting, paragraphs, and sign-off. The sample text is intentionally a placeholder. The Three.js scene is loaded lazily near the section and pauses rendering offscreen.
+
+Browser tests exercise the forward and reverse handoff, button controls, and reduced-motion mode.

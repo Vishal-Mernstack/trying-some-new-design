@@ -3,6 +3,7 @@ import { programs, articles, faqs } from '../data/catalog'
 import type { Program } from '../data/catalog'
 import { useReducedMotion, useScrollReveal } from '../hooks/useMotion'
 import { SkillMarquee, EventCarousel, JourneyCarousel } from '../components/MotionSections'
+import RobotDelivery from '../components/robot/RobotDelivery'
 
 export function ProgramCard({ program: p }: {program:Program}) {
   return <article className="program-card" data-reveal><div className={'program-art '+p.accent}><span className="art-label">THE FORGEPATH SERIES</span><div className="art-grid"/><span className="art-icon">{p.icon}<span>.</span></span><span className="art-corner">↗</span></div><div className="program-body"><div className="meta"><span>{p.duration}</span><span>{p.level}</span></div><h3>{p.title}</h3><p>{p.description}</p><a className="card-link" href={'/programs/'+p.slug}>Explore curriculum <span aria-hidden="true">↗</span></a></div></article>
@@ -29,6 +30,7 @@ export function Home({onApply}:{onApply:(s?:string)=>void}) {
  <JourneyCarousel paused={paused || reduced}/>
  <section className="section articles-section"><div className="container"><div className="section-head" data-reveal><div><p className="eyebrow">06 / Field notes</p><h2>Keep <em>getting better.</em></h2></div><a className="text-link" href="/resources/blog">Read all articles ↗</a></div><div className="article-grid">{articles.map((a,i)=><article data-reveal key={a.title}><div className={'article-art pattern-'+i}><span>0{i+1} / NOTES</span><strong>{['↗','✳','◈'][i]}</strong></div><p className="eyebrow">{a.category} · {a.time}</p><h3>{a.title}</h3><a href={'/resources/blog#note-'+i} className="card-link">Read note ↗</a></article>)}</div></div></section>
  <section className="section faq-section"><div className="container faq-grid"><div><p className="eyebrow">07 / Good to know</p><h2>Questions?<br/><em>Let's talk.</em></h2><a href="/contact" className="text-link">Get in touch ↗</a></div><div>{faqs.map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></div></section>
+ <RobotDelivery paused={paused} reduced={reduced}/>
  <section className="cta-section"><div className="container cta-layout"><div><p className="eyebrow">The next step is yours.</p><h2>Start where<br/>you <em>are.</em></h2></div><div><p>Find a learning path that fits your goals and start building a body of work you're proud of.</p><button className="button light" onClick={()=>onApply()}>Explore your options ↗</button></div></div></section>
  </div>
 }
