@@ -36,3 +36,34 @@ Vite build output is `dist`. Vercel can use the Vite framework preset, build com
 ## Demo boundaries
 
 This is not an operational education business. No authentic mentors, employment claims, live enrollment, payments, job listings, SMTP, backend, authentication or CRM are configured. The interest form saves drafts only in the visitor's local storage. Resume drafts are created locally and downloaded without uploading information. Replace illustrative data with approved official content and integrate a secure application backend before commercial launch.
+
+## Motion system and browser checks
+
+The homepage includes an animated studio, infinite skills marquee, scroll reveals, interactive experience tabs, event scroll-snap carousel and rotating example learning journeys. Visitors can pause automatic movement; reduced-motion preferences are respected.
+
+```bash
+npx playwright install chromium
+npm run build
+npm run test:e2e
+```
+
+Browser tests cover 360, 390, 768, 1280 and 1440 px viewports and reduced motion.
+
+## Pip's 3D message delivery
+
+A sticky, scroll-driven scene lets a small original Three.js robot approach, hold out a note, and deliver it into a readable HTML message. It can be replayed or skipped with a button. Reduced-motion visitors see a static robot and the complete note; an inline SVG fallback appears if WebGL is unavailable.
+
+Edit **`src/data/robotLetter.ts`** to customise the title, greeting, paragraphs, and sign-off. The sample text is intentionally a placeholder. The Three.js scene is loaded lazily near the section and pauses rendering offscreen.
+
+Browser tests exercise the forward and reverse handoff, button controls, and reduced-motion mode.
+
+### Add only Pip to another existing React page
+
+Pip is a standalone component. You do not need to replace your current homepage or its animations. Install the runtime and TypeScript definitions in that project:
+
+```bash
+npm install three
+npm install -D @types/three
+```
+
+Bring over `src/components/robot/`, `src/data/robotLetter.ts` and `src/utils/deliveryMotion.ts`. Import the component and render `<RobotDelivery />` immediately after your existing journeys/testimonials section (use the correct relative import from your page). No changes to the existing sections or animations are needed. The scroll-pinned stage needs a parent whose overflow does not establish a separate scroll container. The standalone component respects the visitor's reduced-motion preference automatically.
